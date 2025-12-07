@@ -11,7 +11,7 @@ def main():
 
   chat_db = SQLChatMessageHistory(
     connection="sqlite:///chat_history.db",
-    session_id="test_session_id"
+    session_id="cli_session"
   )
 
   system_message = SystemMessage(content = "you are a helpful assistance.")

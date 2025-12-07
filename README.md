@@ -1,4 +1,4 @@
-# LangChain Basic Chat Assistant
+# LangChain Chat Assistant with Persistence
 
 A simple, powerful chat assistant built with [LangChain](https://python.langchain.com/), [Ollama](https://ollama.com/), and [Streamlit](https://streamlit.io/). This project demonstrates how to run local Large Language Models (LLMs) with both a modern web interface and a command-line interface (CLI).
 
@@ -10,7 +10,7 @@ A simple, powerful chat assistant built with [LangChain](https://python.langchai
     - Streaming responses (typewriter effect).
     - Sidebar configuration for Model Name and System Prompt.
     - "Clear Chat" functionality.
-    - Session state management for persistent chat history.
+    - **SQLite Persistence**: Chat history is saved to a local database and persists across reloads.
   - 💻 **CLI (Command Line)**: A terminal-based chat loop with **SQLite persistence** to save your conversation history.
 - **Customizable Persona**: Easily change the system message to alter the AI's behavior.
 
@@ -28,16 +28,17 @@ A simple, powerful chat assistant built with [LangChain](https://python.langchai
    ```
 
 2. **Install dependencies:**
-   This project manages dependencies with `uv`, but standard `pip` works as well.
+   This project uses [uv](https://github.com/astral-sh/uv) for dependency management.
 
    ```bash
-   # Using pip
-   pip install -r requirements.txt 
-   # OR manually installing dependencies found in pyproject.toml:
-   pip install langchain langchain-ollama langchain-community python-dotenv streamlit watchdog
+   # Install dependencies (creates .venv)
+   uv sync
    ```
 
-   *Note: If you use `uv`, simply run `uv sync`.*
+   If you prefer using standard `pip` without `uv`:
+   ```bash
+   pip install langchain langchain-ollama langchain-community python-dotenv streamlit watchdog
+   ```
 
 3. **Environment Setup (Optional for CLI):**
    Copy the example environment file:

@@ -1,6 +1,7 @@
 import streamlit as st
 from langchain_ollama import ChatOllama
 from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
+from langchain_community.chat_message_histories import SQLChatMessageHistory
 
 # 1. Page Configuration
 st.set_page_config(
@@ -10,6 +11,13 @@ st.set_page_config(
 )
 
 st.title("🤖 Chat Assistant")
+
+# Initialize Chat Database
+# Using a specific session ID for the web interface
+chat_db = SQLChatMessageHistory(
+    connection="sqlite:///chat_history.db",
+    session_id="web_session"
+)
 
 # 2. Sidebar Configuration
 with st.sidebar:
@@ -32,12 +40,14 @@ with st.sidebar:
     
     # Clear chat button
     if st.button("🗑️ Clear Chat", type="primary"):
-        st.session_state.chat_history = [SystemMessage(content=system_message_input)]
+        chat_db.clear()
+        chat_db.add_message(SystemMessage(content=system_message_input))
         st.rerun()
 
 # 3. State Management
-if "chat_history" not in st.session_state:
-    st.session_state.chat_history = [SystemMessage(content=system_message_input)]
+# Ensure system message exists if history is empty
+if not chat_db.messages:
+    chat_db.add_message(SystemMessage(content=system_message_input))
 
 # 4. Cached LLM Initialization
 @st.cache_resource
@@ -55,7 +65,7 @@ except Exception as e:
 
 # 5. Display Chat History
 # We skip the first message if it's a SystemMessage to keep the UI clean
-for message in st.session_state.chat_history:
+for message in chat_db.messages:
     if isinstance(message, SystemMessage):
         continue
         
@@ -70,13 +80,14 @@ if user_input := st.chat_input("Type your message here..."):
         st.markdown(user_input)
     
     # Add user message to history
-    st.session_state.chat_history.append(HumanMessage(content=user_input))
+    chat_db.add_user_message(user_input)
     
     # Generate and stream AI response
     with st.chat_message("assistant"):
         # Helper to stream content from LangChain chunks
         def stream_generator():
-            stream = llm.stream(st.session_state.chat_history)
+            # Pass the full history from DB
+            stream = llm.stream(chat_db.messages)
             for chunk in stream:
                 yield chunk.content
 
@@ -84,4 +95,4 @@ if user_input := st.chat_input("Type your message here..."):
         response_content = st.write_stream(stream_generator())
         
     # Add AI response to history
-    st.session_state.chat_history.append(AIMessage(content=response_content))
+    chat_db.add_ai_message(response_content)
