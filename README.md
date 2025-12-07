@@ -11,7 +11,7 @@ A simple, powerful chat assistant built with [LangChain](https://python.langchai
     - Sidebar configuration for Model Name and System Prompt.
     - "Clear Chat" functionality.
     - Session state management for persistent chat history.
-  - 💻 **CLI (Command Line)**: A simple terminal-based chat loop for quick testing.
+  - 💻 **CLI (Command Line)**: A terminal-based chat loop with **SQLite persistence** to save your conversation history.
 - **Customizable Persona**: Easily change the system message to alter the AI's behavior.
 
 ## Prerequisites
@@ -34,7 +34,7 @@ A simple, powerful chat assistant built with [LangChain](https://python.langchai
    # Using pip
    pip install -r requirements.txt 
    # OR manually installing dependencies found in pyproject.toml:
-   pip install langchain langchain-ollama python-dotenv streamlit watchdog
+   pip install langchain langchain-ollama langchain-community python-dotenv streamlit watchdog
    ```
 
    *Note: If you use `uv`, simply run `uv sync`.*
